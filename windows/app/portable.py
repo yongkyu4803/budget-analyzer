@@ -19,7 +19,7 @@ KIT = Path(__file__).resolve().parent.parent
 SUPPORTED = {'.hwp', '.hwpx', '.hml', '.docx', '.xls', '.xlsx'}
 NODE_VERSION = 'v24.22.0'
 PYTHON_VERSION = (3, 14, 8)
-KIT_VERSION = '1.1.1'
+KIT_VERSION = '1.2.0'
 # kordoc 4.22.13 은 HWP 구역 100개·구역당 레코드 50만 개를 넘는 부분을 경고 없이 버린다.
 # 1.1.0 은 동봉 dist 의 상한을 올려 두었다(developer/patch-limits.cjs).
 OLD_LIMITS = ('var MAX_SECTIONS = 100;', 'var MAX_RECORDS = 5e5;')
@@ -230,14 +230,25 @@ def check(host_node=None):
         if not all(token in raw for token in ['백만원', '2031', '1,500']):
             raise ValueError('예제의 금액·연도·단위가 보존되지 않았습니다.')
     review = review_selftest()
+    amendment = amendment_selftest()
     report = {'ok': True, 'kit_version': KIT_VERSION, 'test_mode': 'host-code-test' if host_node else 'windows-bundled-runtime',
               'node': node, 'python': sys.version.split()[0], 'sqlite': sqlite3.sqlite_version,
               'kordoc': version, 'kordoc_hwp_limits': limits, 'manifest_files_checked': count,
               'pipeline': 'HWPX -> Markdown -> budget index -> search -> source table',
-              'programs': 2, 'gpu_rental_matches': 1, **review,
+              'programs': 2, 'gpu_rental_matches': 1, **review, **amendment,
               'time_utc': datetime.now(timezone.utc).isoformat()}
     write_json(KIT / 'diagnostics/last-check.json', report)
     return report
+
+
+def amendment_selftest():
+    """동봉한 국회 본회의 수정안 참고자료: 원문 해시와 표 합계를 다시 확인한다."""
+    script = KIT / 'skills/budget-search/scripts/amendment.py'
+    r = subprocess.run([sys.executable, '-X', 'utf8', '-B', str(script), 'verify'], capture_output=True, text=True, encoding='utf-8')
+    if r.returncode != 0:
+        raise ValueError('국회 수정안 참고자료 확인 실패: ' + (r.stderr or r.stdout).strip())
+    result = json.loads(r.stdout)
+    return {'amendment_rows': result['rows'], 'amendment_tables_checked': result['tables_checked']}
 
 
 def init_workspace(root, config, review=False):
@@ -305,6 +316,10 @@ def main(argv=None):
     if argv[:1] == ['review']:
         sys.path.insert(0, str(KIT / 'skills/budget-index/scripts'))
         sys.argv = [str(KIT / 'skills/budget-index/scripts/review_core.py'), *argv[1:]]
+        runpy.run_path(sys.argv[0], run_name='__main__')
+        return
+    if argv[:1] == ['amendment']:
+        sys.argv = [str(KIT / 'skills/budget-search/scripts/amendment.py'), *argv[1:]]
         runpy.run_path(sys.argv[0], run_name='__main__')
         return
     if argv[:1] == ['kordoc']:

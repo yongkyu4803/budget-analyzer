@@ -4,9 +4,10 @@
 사용: python3 make_markdown.py spec.json [--stage 1|2] > edited.md
      (보통은 build.py 가 두 단계를 차례로 돌린다)
 
-- stage 1: 감액 표는 첫 행만 채우고 칸 안 작성 안내 상자를 남긴다(kordoc 은 중첩표가 든 행을
-  기준으로 행을 늘리지 못한다). 안내 상자는 postprocess.remove_guides 가 지운다.
-- stage 2: 안내 상자가 지워진 문서에 모든 행을 채운다.
+- stage 1: 견본 행 수를 넘기지 않는다. 감액·증액 표는 첫 행만, 목록 표는 견본 데이터 행(6개)만
+  채운다. kordoc 은 기준 행에 중첩표(작성 안내 상자)나 칸 안 단 설정이 있으면 행을 늘리지 못하기
+  때문이다. 안내 상자와 단 설정은 postprocess.prepare_stage2 가 지운다.
+- stage 2: 그렇게 정리된 문서에 모든 행을 채운다.
 
 - 목록 순서를 내용 순서(① 감액 → ① 증액 → ② 감액 → ② 증액 → ③)로 맞춘다.
 - 요구증감액은 숫자(백만원)로 받아 '△3,000' / '4,000' 으로 쓴다.
@@ -37,6 +38,14 @@ REF_TABLE = """<table>
 <tr><td></td></tr>
 <tr><td colspan="2">❍ (감액예시) 2027년도 예산이 1,000백만원인 사업에 대해 △300백만원 감액을 원하는 경우, ‘요구증감액’란에 △300백만원을 기재 (△300백만원 감액이 반영된 700백만원을 기재하는 것이 아님)<br>❍ (증액예시) 2027년도 예산이 1,000백만원인 사업에 대해 2,000백만원 증액을 원하는 경우, ‘요구증감액(의견)’란에 2,000백만원을 기재 (2,000백만원 증액이 반영된 3,000백만원을 기재하는 것이 아님)</td></tr>
 </table>"""
+
+
+LIST_ROWS = 6  # 견본 목록 표의 데이터 행 수
+
+
+def first_row_only(rows, stage):
+    """stage 1 에서는 견본 행 하나만 채운다(행 추가는 stage 2 에서)."""
+    return rows[:1] if stage == 1 else rows
 
 
 def amt(v):
@@ -124,7 +133,9 @@ def build(spec, stage=2):
                     f"<td>{amt(it.get('prev'))}</td><td>{amt(it.get('proposal'))}</td><td>{amt(it['change'])}</td></tr>")
     for o in ops:
         rows.append(f"<tr><td>{o['kind']}</td><td>{o['summary']}</td><td>-</td><td>-</td><td>-</td></tr>")
-    while len(rows) < 6:
+    if stage == 1:
+        rows = rows[:LIST_ROWS]
+    while len(rows) < LIST_ROWS:
         rows.append("<tr><td></td><td></td><td></td><td></td><td></td></tr>")
     w("<table>\n<tr><th colspan=\"5\">(단위: 백만원)</th></tr>\n"
       "<tr><td>회계/기금명</td><td>세부사업명<br>(사업코드)</td><td>2026년<br>본예산(추경)</td><td>2027년도<br>예산안</td><td>요구<br>증감액</td></tr>\n"
@@ -151,7 +162,7 @@ def build(spec, stage=2):
     w("< 감액질의 >\n")
     cuts = groups[("general", "cut")]
     body = []
-    cuts = cuts[:1] if stage == 1 else cuts
+    cuts = first_row_only(cuts, stage)
     for i, it in enumerate(cuts or [None]):
         guide = "<br>" + GUIDE_GENERAL if (i == 0 and stage == 1) else ""
         if it is None:
@@ -168,7 +179,7 @@ def build(spec, stage=2):
       "\n<tr><td colspan=\"5\">주) 2026년 본예산(추경): 제1회 추경으로 예산이 변경된 경우 변경된 예산현액을 기재</td></tr>\n</table>\n")
 
     w("< 증액질의 >\n")
-    incs = groups[("general", "increase")]
+    incs = first_row_only(groups[("general", "increase")], stage)
     body = []
     for it in incs or [None]:
         if it is None:
@@ -188,7 +199,7 @@ def build(spec, stage=2):
     w("< 감액질의 >\n")
     cuts = groups[("fund", "cut")]
     body = []
-    cuts = cuts[:1] if stage == 1 else cuts
+    cuts = first_row_only(cuts, stage)
     for i, it in enumerate(cuts or [None]):
         guide = "<br>" + GUIDE_FUND if (i == 0 and stage == 1) else ""
         if it is None:
@@ -203,7 +214,7 @@ def build(spec, stage=2):
     w("※ 세부사업이 아닌 내역사업에 대한 질의는 ‘수정이유’에 명시할 것(위 표 예시 참조)\n")
     w("※ 수정이유는 ‘000 사업은 \\~한 이유로 0,000만원 증액’과 같이 수정대상 (내역)사업명과 수정사유가 명확히 드러나도록 작성\n")
     w("< 증액질의 >\n")
-    incs = groups[("fund", "increase")]
+    incs = first_row_only(groups[("fund", "increase")], stage)
     body = []
     for it in incs or [None]:
         if it is None:

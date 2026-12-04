@@ -1,4 +1,4 @@
-﻿kordoc + 예산 인덱스·검색 / Windows x64 / 배포본 1.1.1
+﻿kordoc + 예산 인덱스·검색 / Windows x64 / 배포본 1.2.0
 
 1. ZIP을 C:\kordoc-kit 같은 짧은 경로에 '모두 압축 풀기' 합니다.
 2. START.cmd를 더블클릭하고 1번을 선택합니다.
@@ -36,6 +36,17 @@ review는 .budget-index\review-config.json과 review.sqlite를 따로 씁니다.
 처음 쓸 때 build 결과의 오류·경고와 .budget-index\REVIEW_CATALOG.md를 반드시 확인하세요.
 목차와 본문의 소관과·사업이 어긋나면 색인을 게시하지 않고 오류를 냅니다.
 review 기능은 Windows 실기에서 실행해 보지 않았습니다. check.cmd가 가상 보고서로 시험합니다.
+
+국회 본회의 수정안 참고 (2027년도, 범정부 공통 · 작업 폴더 필요 없음)
+
+  amendment.cmd ministry 과학기술정보통신부
+  amendment.cmd search "AI 허브" --type 감액
+  amendment.cmd verify
+
+2027년도 예산안·기금운용계획안·BTL 한도액안 수정안의 감액·증액 2,493행과 부대의견 35건입니다.
+원문과 요약은 skills\budget-search\references\amendment-2027\ 에 있습니다(요약.md부터 읽기).
+조정 표에는 사업코드가 없어 사업설명자료 색인과 자동으로 잇지 않습니다.
+이름이 비슷한 행은 원문 행 번호와 함께 참고로만 보고, 정부안+증감을 확정액으로 쓰지 마세요.
 
 설정 예시는 과기정통부 2027년 정부안 8권·777개 사업에 한정됩니다.
 다른 자료는 연도·부처·판본·권수·사업 수·회계를 먼저 고친 별도 JSON을 지정하세요.
@@ -106,6 +117,13 @@ KORDOC_OFFLINE=1을 실행할 때마다 적용합니다. 모델 다운로드·we
 - 프로그램 파일을 수정한 배포자는 developer\BUILD.md에 따라 manifest와 ZIP을 재생성하세요.
 
 변경 내역
+
+1.2.0 (2026-12-04)
+- 2027년도 국회 본회의 수정안(예산안·기금운용계획안·BTL 한도액안)을 참고자료로 넣었습니다.
+  amendment.cmd, check.cmd가 원문 해시와 표 8개의 합계를 다시 확인합니다.
+- budget_core.py에 스크립트 폴더 경로를 넣는 한 줄을 맥 사본과 맞췄습니다(동작 같음).
+- Windows 실기에서는 실행해 보지 못했습니다. check.cmd로 먼저 확인하세요.
+- kordoc, Node.js, Python과 사업설명자료·검토보고서 색인은 1.1.1과 같습니다.
 
 1.1.1 (2026-11-05)
 - 국회 상임위 예산안 검토보고서를 사업·쟁점 단위로 색인하는 review 기능을 추가했습니다.

@@ -17,6 +17,8 @@ import tempfile
 import unicodedata
 from urllib.parse import quote
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # 임베디드 Python은 스크립트 폴더를 경로에 넣지 않는다
+
 VERSION = '1.0.0'
 SCHEMA = 3
 STAGES = {'government_proposal', 'approved', 'supplementary', 'request', 'adjusted_proposal', 'settlement', 'unknown'}

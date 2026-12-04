@@ -1,4 +1,4 @@
-# 예산분석기 1.1.1
+# 예산분석기 1.2.0
 
 정부 예산 사업설명자료(HWP·HWPX)를 AI가 읽을 수 있는 글(Markdown)로 바꾸고, 사업별로 색인해서 검색하는 도구입니다.
 Claude Code·Codex 같은 코딩 에이전트에 붙여서 씁니다.
@@ -9,6 +9,7 @@ Claude Code·Codex 같은 코딩 에이전트에 붙여서 씁니다.
 | budget-index | 변환한 문서를 사업 단위로 쪼개 색인 생성 |
 | budget-search | 색인에서 사업 검색, 원문 표 확인 |
 | budget-index / budget-search의 **review** | 국회 상임위 예산안 검토보고서(전문위원 검토의견)를 사업·쟁점 단위로 색인하고, 사업 코드·제목으로 사업설명자료와 연결 (신규) |
+| budget-search의 **amendment** | 2027년도 예산안·기금운용계획안·BTL 한도액안 **국회 본회의 수정안**(범정부 공통)의 감액·증액 2,493행과 부대의견 35건을 소관·사업명으로 조회. 원문 포함, 사업설명자료와 자동 연결하지 않고 참고로만 표시 (신규) |
 | budget-written-question | 정리한 증액·감액 내용을 예결위 서면질의서(HWPX) 양식에 채움 (맥 전용) |
 
 **가장 쉬운 설치**: Claude Code·Codex 같은 코딩 에이전트에 이렇게 부탁하세요.
@@ -44,17 +45,17 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $kit = 'C:\kordoc-budget-windows-x64'
 if (Test-Path $kit) { throw "STOP: $kit already exists" }
-$zip = Join-Path $env:TEMP 'kordoc-budget-windows-x64-1.1.1.zip'
-Invoke-WebRequest -UseBasicParsing -OutFile $zip -Uri 'https://github.com/yongkyu4803/budget-analyzer/releases/download/v1.1.1/kordoc-budget-windows-x64-1.1.1.zip'
+$zip = Join-Path $env:TEMP 'kordoc-budget-windows-x64-1.2.0.zip'
+Invoke-WebRequest -UseBasicParsing -OutFile $zip -Uri 'https://github.com/yongkyu4803/budget-analyzer/releases/download/v1.2.0/kordoc-budget-windows-x64-1.2.0.zip'
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-if ($hash -ne 'fc86744182257d3d6783f1a0504e7c5957efe4151056888b09262147c9d2ac46') { throw "SHA-256 mismatch: $hash" }
+if ($hash -ne 'f00320d60af5389aac635a82cf73d62d3723a98300ad069ff158008ca3838de8') { throw "SHA-256 mismatch: $hash" }
 Unblock-File $zip
 Expand-Archive -Path $zip -DestinationPath (Split-Path $kit)
 & "$kit\check.cmd"
 if ($LASTEXITCODE -ne 0) { throw "check.cmd failed: exit $LASTEXITCODE" }
 ```
 
-성공 기준: 종료 코드 0, 그리고 출력에 `"ok": true`, `"kit_version": "1.1.1"`, `"test_mode": "windows-bundled-runtime"`이 있어야 한다.
+성공 기준: 종료 코드 0, 그리고 출력에 `"ok": true`, `"kit_version": "1.2.0"`, `"test_mode": "windows-bundled-runtime"`이 있어야 한다.
 실패하면 출력을 그대로 보여주고 멈춘다. 회사 PC에서 exe 실행이 막혔다면 사용자가 전산 담당자에게 문의해야 한다.
 
 이어서 스킬을 연결한다. Codex라면 `.claude`를 `.codex`로 바꾼다. 같은 이름의 스킬이 있으면 `kit.cmd`가 알아서 설치를 멈춘다.
@@ -77,7 +78,7 @@ for s in kordoc budget-index budget-search; do
   if [ -e "$SK/$s" ]; then echo "STOP: $SK/$s already exists"; exit 1; fi
 done
 TMP="$(mktemp -d)"
-curl -fsSL -o "$TMP/mac.zip" https://github.com/yongkyu4803/budget-analyzer/releases/download/v1.1.1/budget-skills-mac-1.1.1.zip
+curl -fsSL -o "$TMP/mac.zip" https://github.com/yongkyu4803/budget-analyzer/releases/download/v1.2.0/budget-skills-mac-1.2.0.zip
 unzip -q "$TMP/mac.zip" -d "$TMP"
 mkdir -p "$SK"
 cp -R "$TMP/budget-skills-mac/kordoc" "$TMP/budget-skills-mac/budget-index" "$TMP/budget-skills-mac/budget-search" "$SK/"
@@ -100,7 +101,7 @@ SK="$HOME/.claude/skills"
 if [ -e "$SK/budget-written-question" ]; then echo "STOP: $SK/budget-written-question already exists"; exit 1; fi
 if [ ! -f "$SK/kordoc/engine/env.json" ]; then echo "STOP: install the macOS kordoc skill first (section B)"; exit 1; fi
 TMP="$(mktemp -d)"
-curl -fsSL -o "$TMP/wq.zip" https://github.com/yongkyu4803/budget-analyzer/releases/download/v1.1.1/budget-written-question-skill.zip
+curl -fsSL -o "$TMP/wq.zip" https://github.com/yongkyu4803/budget-analyzer/releases/download/v1.2.0/budget-written-question-skill.zip
 unzip -q "$TMP/wq.zip" -d "$TMP"
 cp -R "$TMP/budget-written-question" "$SK/"
 echo "installed: $SK/budget-written-question"
@@ -115,11 +116,11 @@ EOF
 
 | 내 컴퓨터 | 받을 파일 |
 |---|---|
-| 윈도우 | `kordoc-budget-windows-x64-1.1.1.zip` (약 71MB) |
-| 맥 | `budget-skills-mac-1.1.1.zip` |
+| 윈도우 | `kordoc-budget-windows-x64-1.2.0.zip` (약 71MB) |
+| 맥 | `budget-skills-mac-1.2.0.zip` |
 | 맥 + 서면질의서도 쓸 때 | 위 파일과 `budget-written-question-skill.zip` |
 
-이미 1.0 또는 1.1.0을 쓰고 있다면 아래 [이전 버전 사용자](#이전-버전-사용자) 항목으로 가세요.
+이미 1.0·1.1.0·1.1.1을 쓰고 있다면 아래 [이전 버전 사용자](#이전-버전-사용자) 항목으로 가세요.
 
 ---
 
@@ -143,7 +144,7 @@ EOF
 3. 결과에 아래 두 줄이 보이면 성공입니다.
    ```
    "ok": true,
-   "kit_version": "1.1.1",
+   "kit_version": "1.2.0",
    ```
 4. 아무 키나 눌러 창을 닫습니다.
 
@@ -188,7 +189,7 @@ Claude Code가 설치돼 있어야 합니다. 처음 한 번은 인터넷이 필
 
 ### 3-1. 압축 풀기
 
-다운로드 폴더에서 `budget-skills-mac-1.1.1.zip`을 더블클릭하면 `budget-skills-mac` 폴더가 생깁니다.
+다운로드 폴더에서 `budget-skills-mac-1.2.0.zip`을 더블클릭하면 `budget-skills-mac` 폴더가 생깁니다.
 
 ### 3-2. 스킬 복사
 
@@ -229,7 +230,7 @@ Claude Code를 새로 열고 이렇게 부탁합니다.
 
 예산분석기로 찾은 사업의 증액·감액 요구, 부대의견, 정책질의를 예결위 서면질의 양식(2027년도 예산안 HWPX)에 서식 그대로 채웁니다. 사업을 찾거나 금액을 계산하지는 않습니다. 문서 작성만 합니다.
 
-1. 3번의 맥 설치를 먼저 끝냅니다. 이 스킬도 kordoc을 씁니다.
+1. 3번의 맥 설치를 먼저 끝냅니다. (1.2.0에서 증액 질의가 여러 건이거나 목록이 7행 이상이면 빌드가 실패하던 문제를 고쳤습니다.) 이 스킬도 kordoc을 씁니다.
 2. `budget-written-question-skill.zip`을 더블클릭해 풉니다. 다운로드 폴더에 `budget-written-question-skill` 폴더가 생깁니다.
 3. 터미널에서 실행합니다.
    ```bash
@@ -249,17 +250,19 @@ zip 안에도 `kordoc` 폴더가 있지만 3번에서 설치한 것과 같으므
 
 ## 이전 버전 사용자
 
-1.0 또는 1.1.0을 쓰고 있다면 아래 프롬프트로 1.1.1로 올립니다.
+1.0·1.1.0·1.1.1을 쓰고 있다면 아래 프롬프트로 1.2.0으로 올립니다.
+
+- **1.2.0** (2026-12-04): 2027년도 국회 본회의 수정안(예산안·기금운용계획안·BTL 한도액안)을 범정부 공통 참고자료로 넣었습니다(아래 [국회 본회의 수정안 참고](#국회-본회의-수정안-참고)). 서면질의서 스킬에서 증액 질의 2건 이상·목록 7행 이상일 때 빌드가 실패하던 문제를 고쳤습니다. 서면질의서 스킬은 `budget-written-question-skill.zip`으로 따로 바꿉니다.
 
 - **1.1.1** (2026-11-05): 국회 상임위 검토보고서 색인(review)을 추가했습니다. 기존 사업설명자료 색인은 그대로입니다.
 - **1.1.0**: 1.0의 kordoc은 큰 HWP 문서의 뒤쪽을 경고 없이 버렸습니다. 그래서 사업이 빠지거나 색인 만들기가 `오류: (719, 777)`처럼 멈췄습니다. 1.1.0에서 고쳤습니다. 1.0에서 올라오는 경우에만 해당합니다.
 
 `prompts/` 폴더의 프롬프트를 열어 내용을 복사하고 코딩 에이전트에 붙여넣습니다. `[zip 경로]`는 받은 zip 파일 경로로 바꿉니다.
 
-- 윈도우: [prompts/윈도우_업데이트_1.1.1.md](prompts/윈도우_업데이트_1.1.1.md)
-- 맥: [prompts/맥_업데이트_1.1.1.md](prompts/맥_업데이트_1.1.1.md)
+- 윈도우: [prompts/윈도우_업데이트_1.2.0.md](prompts/윈도우_업데이트_1.2.0.md)
+- 맥: [prompts/맥_업데이트_1.2.0.md](prompts/맥_업데이트_1.2.0.md)
 
-에이전트가 기존 파일을 지우지 않고 새 버전을 설치합니다. 1.0으로 만든 작업 폴더는 새 폴더에 다시 변환합니다. 1.1.0에서 올라오는 경우에는 다시 변환할 필요가 없습니다.
+에이전트가 기존 파일을 지우지 않고 새 버전을 설치합니다. 1.0으로 만든 작업 폴더는 새 폴더에 다시 변환합니다. 1.1.0 이후에서 올라오는 경우에는 다시 변환할 필요가 없습니다.
 
 ---
 
@@ -296,6 +299,19 @@ zip 안에도 `kordoc` 폴더가 있지만 3번에서 설치한 것과 같으므
 
 ---
 
+## 국회 본회의 수정안 참고
+
+2027년도 예산안·기금운용계획안·BTL 한도액안의 국회 본회의 수정안(2026. 12. 2. 발의)을 분석해 `mac/budget-search/references/amendment-2027/`에 넣었습니다. 부처마다 만드는 색인이 아니라 **모든 예산 분석에서 함께 보는 공통 참고자료**입니다.
+
+- `source/`: 원문(HWP를 Markdown으로 바꾼 것) 3개. `rows.json`: 조정 행 2,493개(세출 1,849·세입 56·기금지출 538·기금수입 50)와 부대의견 35건. `요약.md`: 수정이유·주요내용, 표 합계 대조, 소관별 합계, 부대의견, 항목·명칭 변경, BTL.
+- 조회: `amendment.py ministry 과학기술정보통신부`, `amendment.py search "AI 허브" --type 감액`.
+- **조정 표에는 사업코드가 없어서** 사업설명자료의 사업과 자동으로 잇지 않습니다. 이름이 비슷한 행은 "국회 수정안 참고(사업 일치 미확인)"로 원문 행과 함께 보여 주고, 정부안+증감을 확정액으로 계산하지 않습니다.
+- `build`는 표 8개의 행 합계를 문서의 '합계(총계)'와 대조해 하나라도 어긋나면 결과를 쓰지 않습니다. 2027년도 자료는 8개 모두 일치합니다(소수 금액 반올림 차이 0.5백만원 미만).
+- 윈도우는 `amendment.cmd ministry 과학기술정보통신부`처럼 씁니다. `check.cmd`가 동봉 원문의 해시와 표 합계를 다시 확인합니다. 윈도우 실기에서는 아직 실행해 보지 않았습니다.
+- 시험: `python3 tools/test_amendment.py`.
+
+---
+
 ## 알아둘 점
 
 - 사업설명자료 색인 기능은 과기정통부 사업설명자료 형식(`(번호) 사업명 (코드)` + 반복 목차)에 맞춰져 있습니다. 2027년 정부안 8권(777개 사업)으로 시험했습니다. 다른 부처나 다른 연도 자료는 설정을 바꿔야 하고, 편집 형식이 다르면 안 될 수 있습니다.
@@ -309,4 +325,6 @@ zip 안에도 `kordoc` 폴더가 있지만 3번에서 설치한 것과 같으므
 - `windows/` — 윈도우 키트 원본. 용량 때문에 `runtime/`(Node·Python), `app/node_modules/`, kordoc 소스 zip은 빠져 있고 릴리스 zip에만 있습니다. 다시 묶는 방법은 `windows/developer/BUILD.md`.
 - `mac/` — 맥용 스킬 묶음 원본(릴리스 zip과 같은 내용)
 - `written-question/` — 서면질의서 작성 스킬 원본
-- `prompts/` — 1.0·1.1.0 → 1.1.1 업데이트 프롬프트
+- `prompts/` — 1.0·1.1.0·1.1.1 → 1.2.0 업데이트 프롬프트
+- `tools/test_amendment.py` — 국회 수정안 분석(`amendment.py`) 시험
+- `tools/check_copies.py` — 여러 폴더에 복사해 둔 스크립트(`budget_core.py` 등)가 서로 같은지, 윈도우 `MANIFEST.json` 해시가 맞는지 확인. 스크립트를 고친 뒤 커밋 전에 `python3 tools/check_copies.py`

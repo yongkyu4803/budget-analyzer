@@ -15,7 +15,10 @@
 
 ## 변경 내역
 
-### 1.1.1 (2026-11-05, 릴리스 zip 미작성)
+### 1.2.0 (2026-12-04)
+- **국회 본회의 수정안 참고자료 추가.** `budget-search/scripts/amendment.py`, `budget-search/references/amendment-2027/`(원문·`rows.json`·`요약.md`). 2027년도 예산안·기금운용계획안·BTL 한도액안 수정안의 조정 행 2,493개와 부대의견 35건. 사업코드가 없어 사업설명자료 색인과 자동 연결하지 않는다. 표 8개 행 합계를 문서 합계와 대조해 어긋나면 결과를 쓰지 않는다.
+
+### 1.1.1 (2026-11-05)
 - **국회 상임위 검토보고서 색인 추가.** `budget-index/scripts/review_core.py`, `review_adapter.py`(`budget-search`에도 같은 파일). 사업설명자료 색인과 별도의 `.budget-index/review.sqlite`를 만들고 사업 코드와 제목으로 연결한다(코드는 회계가 다르면 중복되므로 코드만으로 붙이지 않는다). 목차와 본문 경계를 대조해 어긋나면 게시하지 않는다.
 - 설정은 `.budget-index/review-config.json`([예시](budget-index/references/review-config-example.json)), 데이터 계약은 [review-schema.md](budget-index/references/review-schema.md).
 - 검증: 과방위 2027년도 과기정통부 소관 검토보고서(HWP 607쪽)에서 소관과 18곳·사업 60개·쟁점 152개가 목차와 일치. 다른 상임위·부처는 미검증. 기존 `budget_core.py`는 바꾸지 않았다.
